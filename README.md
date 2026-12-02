@@ -1,13 +1,75 @@
 # Proofread
 
-Open this folder in VS Code, then run `python3 app.py` in the integrated terminal. On Windows use `py app.py`. Open http://127.0.0.1:8765 in your browser.
+Proofread is a local English proofreading assistant built for an NLP project by Ishika Agarwal and Siya Yadav. It highlights likely spelling, grammar, punctuation, and capitalization issues, explains each suggestion, and lets the writer choose which edits to apply.
 
-- **New doc** opens a blank draft.
-- **Upload doc** imports UTF-8 text or text from a Word `.docx` file. Formatting is flattened into plain text. Files can be up to 5 MB and imported drafts up to 20,000 characters.
-- Edit on the left and review spelling, grammar, punctuation, and capitalization on the right. Click the suggestion heading to select its text, then apply or dismiss the edit. Undo is available after applying a suggestion and resets when you type directly.
+## Features
 
-The draft is held in the browser tab. Copy any edits you want to keep before replacing the draft or closing the tab. Proofread does not edit the uploaded file.
+- Start a new draft, paste text, or import a UTF-8 `.txt` or Word `.docx` file.
+- Review inline highlights and filter suggestions by category.
+- Apply or dismiss individual suggestions and undo applied edits.
+- Scroll the suggestion list independently from the draft.
 
-Proofread automatically connects to LanguageTool at `http://127.0.0.1:8081/v2/check`. When launched from VS Code, Proofread reuses a running local checker or starts an installed LanguageTool server for the session. The Suggestions panel shows when LanguageTool is active. The app uses built-in checks if the server is unavailable. Set `LANGUAGETOOL_URL` to override the endpoint or set it to an empty string to use built-in checks only.
+## Run locally
 
-On another Mac, install the checker with `brew install languagetool` and start it with `brew services start languagetool`. See the [LanguageTool server guide](https://dev.languagetool.org/http-server) for other setups. Run Proofread as usual with `python3 app.py`.
+You need Python 3 and a web browser. The Python backend uses the standard library, so there are no Python packages to install.
+
+1. On GitHub, select **Code → Download ZIP** and extract the archive.
+2. Open the extracted folder in VS Code. In its terminal, run:
+
+   ```sh
+   python3 app.py
+   ```
+
+   On Windows, use `py app.py`.
+
+3. Leave the terminal running and open [Proofread](http://127.0.0.1:8765) in your browser.
+
+### Enable broader checking with LanguageTool
+
+Proofread looks for a local LanguageTool server at `http://127.0.0.1:8081/v2/check`. It can reuse a running server or start an installed `languagetool-server` for the session. If the server is unavailable, the built-in rules still work.
+
+On macOS with Homebrew, install LanguageTool with:
+
+```sh
+brew install languagetool
+```
+
+Restart Proofread and check a draft. The Suggestions panel shows **LanguageTool active** when the connection is working. If needed, start the service with `brew services start languagetool`. For other platforms, see the [LanguageTool server setup guide](https://dev.languagetool.org/http-server).
+
+## Try it
+
+Paste this text into a new draft:
+
+```text
+hi how are you doing? I have saw that film twice.
+The printer stopped working we had to use the one upstairs.
+```
+
+Look for **Hi,**, **seen**, and a semicolon before **we**. Apply a suggestion, then use **Undo suggestion** to reverse it.
+
+## How NLP is used
+
+The browser sends the draft to Python over HTTP after a short typing pause. Python uses built-in rules to match known error patterns and, when available, sends the draft to the local LanguageTool server for broader analysis. For example, *saw* is valid in “I saw the film,” but the pattern *have saw* calls for *have seen*.
+
+Python combines the results and returns the text range, category, explanation, and replacement for each suggestion. When both checkers flag the same range, the built-in correction takes priority. JavaScript uses those ranges to display suggestions and apply the chosen edits.
+
+## Project files
+
+| File | Purpose |
+| --- | --- |
+| `app.py` | Local Python server, proofreading rules, LanguageTool integration, and file import |
+| `app.js` | Draft checking requests, inline highlights, and suggestion controls |
+| `index.html` | Editor and suggestions panel markup |
+| `style.css` | Page styling and independent panel scrolling |
+| `README.md` | Project overview, setup, and demo instructions |
+
+## Evaluation and limitations
+
+In one development smoke test on the same mixed-error draft, the built-in rules returned **7 suggestions** and the combined checker returned **13**. These are raw suggestion counts. A benchmark with labeled errors and clean sentences would be needed to measure precision, recall, and first-suggestion accuracy.
+
+The interface checks US English. Word uploads extract plain text and flatten formatting. Drafts are held in the browser tab, so copy your edits before refreshing or replacing a draft. Proofread may miss complex errors or suggest a different valid edit from another checker.
+
+## References
+
+- [LanguageTool Development Overview](https://dev.languagetool.org/development-overview.html)
+- [LanguageTool Embedded HTTP Server](https://dev.languagetool.org/http-server)
