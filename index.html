@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proofread</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+<header>
+  <h1>Proofread</h1>
+  <div class="document-actions">
+    <button id="new-doc" class="primary" type="button">New doc</button>
+    <button id="upload-doc" type="button">Upload doc</button>
+    <input id="file" type="file" accept=".txt,.docx" hidden>
+  </div>
+</header>
+<main>
+  <p id="upload-status" role="status" hidden></p>
+  <section class="workspace" aria-labelledby="draft-title">
+    <div class="toolbar">
+      <h2 id="draft-title">Untitled document</h2>
+      <button id="undo" hidden disabled>Undo suggestion</button>
+    </div>
+    <div class="editor">
+      <div id="marks" aria-hidden="true"></div>
+      <textarea id="draft" aria-labelledby="draft-title" spellcheck="false" maxlength="20000" placeholder="Type or paste text to proofread…"></textarea>
+    </div>
+    <footer id="words">0 words</footer>
+  </section>
+  <aside aria-labelledby="review-title" tabindex="0">
+    <div class="review-header">
+    <h2 id="review-title">Suggestions</h2>
+    <div id="filters" aria-label="Suggestion categories"></div>
+    <p id="status" role="status"></p>
+    </div>
+    <div id="cards"></div>
+  </aside>
+</main>
+</html>
